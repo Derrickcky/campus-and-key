@@ -8,7 +8,15 @@ Use the Q1–Q10 links below the introduction to jump to each analysis. Q1–Q6 
 
 You can also open `index.html` directly in a browser: the prepared summaries are loaded from a local JavaScript file, so no server or tools are required. Keep `index.html` beside its `assets/`, `docs/`, and `data/` folders.
 
-Try the city dropdown, clickable chart bars, price/alphabetical sort, city names in the table, Reset view, and Download summary. The chart and table always compare all cities; choosing a city updates the cards, findings, quality notes and date range and highlights the matching city. The download contains all cities in the current sort order. Resize the window to review the mobile layout; the table scrolls horizontally when necessary.
+## Round two · interactive market explorer
+
+[Filtered desktop](docs/review/desktop.png) · [Dark mode](docs/review/dark.png) · [Mobile map](docs/review/mobile.png) · [Mobile comparison](docs/review/comparison.png) · [Mobile table](docs/review/table.png)
+
+- Select a city on the map, in the dropdown, on a bar or in the table. Select the same map button again to clear the city. The KPI cards show matches, median price, median time to contract and campuses represented. The smaller total includes all 35,442 records.
+- Refine by closing year, exact bedrooms, inclusive price limits, basement and straight-line miles to campus. Both distance handles and number fields use tenths of a mile. Basement values 1, 0 and missing correspond to Yes, No and Unknown. Any includes all three.
+- Copy link shares the eight global settings via city, year, beds, basement, low, high, near and far query parameters. Reset view restores the full valid-price sample. Theme is saved locally. Comparison choices, sorting and the independent report questions stay separate from the link.
+- Compare two cities under the same non-city filters. The chart, table and CSV retain all cities, with the selected city highlighted on screen. Sort the table using any column heading with a click, Enter or Space. The download follows the table order. Small screens show rows as cards and use a numbered map key.
+- Map dots use the separate median latitude and longitude of all transactions per city and state. Labels are offset for nearby towns. The locally bundled state boundaries come from [US Atlas 3.0.1](https://github.com/topojson/us-atlas) based on Census Bureau geography. See the [license](docs/us-atlas-license.txt). No tile service or API key is needed.
 
 ## Findings verified against the dataset
 
@@ -36,7 +44,7 @@ Cities are grouped by city and state. Campus coverage counts distinct nearest-ca
 
 `scripts/verify_data.py` opens the supplied SQLite file read-only and independently checks every summary for the overall dataset and all 18 city groups: counts, median price, eligible price sample, exclusion count, median timing, timing sample, high-price count, missing closing dates, date bounds, campus and state coverage. It checks five SHA-256 hashes from the original download. All checks passed.
 
-`scripts/test_report.py` uses pandas and Playwright to compare rendered charts to SQLite results and test dashboard interactions. See [verification instructions](scripts/README.md).
+`scripts/test_report.py` uses pandas and Playwright to compare rendered charts to SQLite results and test dashboard interactions. `scripts/test_explorer.py` checks the interactive features against SQLite in Chromium, including link restoration, pointer dragging, keyboard sorting and mobile layouts. See [verification instructions](scripts/README.md).
 
 ## GitHub Pages
 

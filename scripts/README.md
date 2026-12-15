@@ -18,6 +18,12 @@ The website itself needs no build step. Generated `assets/data.js` is committed 
 
 ## Report checks
 
-The generator also writes assets/sales.js with one array per listing in CSV order. Fields are city index, campus index, price, bedrooms, days to contract, closing year-month, annual tax and miles. City indices refer to assets/data.js. Campus indices refer to the accompanying campus list.
+The generator also writes assets/sales.js with one array per listing in CSV order. Fields are city index, campus index, price, bedrooms, days to contract, closing year-month, annual tax, miles and nullable basement flag. City indices refer to assets/data.js. Campus indices refer to the accompanying campus list.
 
 For browser verification only, scripts/test_report.py needs pandas, Playwright and Chromium. Run from the repository root against a static HTTP preview, for example with REPORT_URL set to the site URL including its repository subpath. The default is http://127.0.0.1:8765/. The test reads SQLite independently, checks the chart labels, validates controls, and simulates missing distances in the browser only.
+
+## Round two
+
+Run `python scripts/test_explorer.py` with the same REPORT_URL as the report checks. It requires Chromium and Playwright. On localhost or HTTPS it tests the clipboard, both slider handles, keyboard sorting and the filtered medians and counts from SQLite. Set SCREENSHOTS=docs/review to refresh the review images.
+
+The optional map generator uses the standard library. Supply the path to [states-10m.json from us-atlas 3.0.1](https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json) as the argument to `python scripts/build_map.py`. It writes assets/states.js for the contiguous states and DC. The projection and median coordinate positions use the same linear longitude and latitude scales in assets/app.js.

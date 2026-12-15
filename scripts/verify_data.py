@@ -10,6 +10,9 @@ def median_query(sql,args):
 for s in [expected['overall'],*expected['cities']]:
     where=' WHERE city=? AND state=?' if 'city' in s else ' WHERE 1=1'
     args=(s['city'],s['state']) if 'city' in s else ()
+    if args:
+        for coord in ("latitude", "longitude"):
+            assert s[coord]==median_query("SELECT "+coord+" FROM home_sales"+where,args)
     assert s['sales']==db.execute('SELECT COUNT(*) FROM home_sales'+where,args).fetchone()[0]
     prices='SELECT sale_price FROM home_sales'+where+' AND sale_price BETWEEN 10000 AND 5000000'
     assert s['median']==median_query(prices,args)
