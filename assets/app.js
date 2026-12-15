@@ -20,8 +20,8 @@
     $('dom-note').textContent=`${num(s.domCount)} valid listing histories`;
     $('campuses').textContent=num(s.campuses);
     $('coverage').textContent=selected==='all' ? `${num(data.cities.length)} cities across ${num(s.states)} states` : 'Nearest-campus coordinate assignment';
-    $('quality').textContent=`${num(s.excluded)} prices below $1,000 or invalid are excluded from price medians. ${num(s.highPrices)} prices above $5 million are retained.`;
-    $('date-range').textContent=`Recorded closing dates span ${s.start} to ${s.end} for this view. ${num(s.missingSaleDates)} records have no valid closing date; they remain in the sales and price samples.`;
+    $('quality').textContent=`${num(s.excluded)} sales fall outside the $10,000–$5,000,000 range for price and timing, including ${num(s.highPrices)} above $5 million.`;
+    $('date-range').textContent=`Recorded closing dates span ${s.start} to ${s.end} for this view. ${num(s.missingSaleDates)} records have no valid closing date; they still count toward total sales.`;
     const ranking=[...data.cities].sort((a,b)=>b.median-a.median), high=ranking[0], low=ranking[ranking.length-1];
     const findings=$('findings'); findings.replaceChildren();
     const lines=selected==='all' ? [

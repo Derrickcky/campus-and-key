@@ -11,11 +11,11 @@ for s in [expected['overall'],*expected['cities']]:
     where=' WHERE city=? AND state=?' if 'city' in s else ' WHERE 1=1'
     args=(s['city'],s['state']) if 'city' in s else ()
     assert s['sales']==db.execute('SELECT COUNT(*) FROM home_sales'+where,args).fetchone()[0]
-    prices='SELECT sale_price FROM home_sales'+where+' AND sale_price>=1000'
+    prices='SELECT sale_price FROM home_sales'+where+' AND sale_price BETWEEN 10000 AND 5000000'
     assert s['median']==median_query(prices,args)
     assert s['priceCount']==len(db.execute(prices,args).fetchall())
     assert s['excluded']==s['sales']-s['priceCount']
-    timing='SELECT CAST(julianday(contract_date)-julianday(list_date) AS INTEGER) FROM home_sales'+where+' AND julianday(contract_date)-julianday(list_date)>=0'
+    timing='SELECT CAST(julianday(contract_date)-julianday(list_date) AS INTEGER) FROM home_sales'+where+' AND sale_price BETWEEN 10000 AND 5000000 AND contract_date IS NOT NULL AND list_date IS NOT NULL'
     assert s['dom']==median_query(timing,args)
     assert s['domCount']==len(db.execute(timing,args).fetchall())
     for field,query in [('highPrices','COUNT(CASE WHEN sale_price>5000000 THEN 1 END)'),('missingSaleDates','COUNT(*)-COUNT(sale_date)'),('start','MIN(sale_date)'),('end','MAX(sale_date)'),('campuses','COUNT(DISTINCT university)'),('states','COUNT(DISTINCT state)')]:

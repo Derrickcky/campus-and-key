@@ -4,7 +4,7 @@ A responsive real estate research dashboard for comparing completed home sales a
 
 ## Review the website
 
-The agent has started a local preview at http://127.0.0.1:8765/. This is available only on this computer while the preview server runs; it is not a public deployment.
+Use the Q1–Q10 links below the introduction to jump to each analysis. Q1–Q6 stay fixed. Q7–Q10 each have independent inputs. Green highlights the reported results, including ties. Q3 highlights changed ranks and Q10 marks the median interval.
 
 You can also open `index.html` directly in a browser: the prepared summaries are loaded from a local JavaScript file, so no server or tools are required. Keep `index.html` beside its `assets/`, `docs/`, and `data/` folders.
 
@@ -13,48 +13,41 @@ Try the city dropdown, clickable chart bars, price/alphabetical sort, city names
 ## Findings verified against the dataset
 
 - 35,442 completed-sale rows, across 18 cities, 11 states, and 11 nearest-campus areas.
-- $410,000 pooled median sale price, using 35,438 qualifying prices.
-- 11 days median listing-to-contract time, using 28,042 valid date pairs.
+- $410,000 pooled median sale price, using 35,371 qualifying prices.
+- 11 days median listing-to-contract time, using 28,028 valid-price sales with complete date pairs.
 - Davis, CA has the highest city median ($889,000); Urbana, IL has the lowest ($229,900), a $659,100 gap.
 - Recorded closing dates range from March 27, 2023 to March 25, 2026. Six missing closing dates are retained in sale and price counts.
 
 ## Data notes and definitions
 
-The five original `data/college_town_home_sales.*` files are unchanged. `scripts/build_data.py` reads the CSV as strings (preserving ZIP, FIPS and parcel identifiers), computes summaries and writes a new file, `assets/data.js`. The browser renders that generated file, so it does not download the large raw CSV on every visit. If the dataset or calculation rules change, the agent must regenerate this file; it is a fixed snapshot, not a live feed.
+The five original `data/college_town_home_sales.*` files are unchanged. `scripts/build_data.py` reads the CSV as strings (preserving ZIP, FIPS and parcel identifiers), computes summaries and writes `assets/data.js` and `assets/sales.js`. The browser renders that generated file, so it does not download the large raw CSV on every visit. If the dataset or calculation rules change, the agent must regenerate this file; it is a fixed snapshot, not a live feed.
 
 Total sales counts every row. `listing_id` must be unique; the build stops if duplicates appear. Repeated addresses are never deduplicated.
 
-Price analysis uses finite numeric prices >= $1,000, excluding four rows from medians but not sale counts. The 31 prices > $5 million are retained and disclosed, with no upper cap. This rule matches the description sheet's city medians. A median is the middle sorted price, or the mean of the two middle values for an even sample. The pooled median uses individual sales, not an average of city medians. Dollar figures are displayed rounded to the nearest dollar; day medians retain fractional values.
+Prices from $10,000 through $5,000,000 qualify, excluding 40 lower and 31 higher records. Q2 and Q9 include every price. Q3 ranks means in both scopes with the highest first and equal means sharing rank. A median is the middle sorted price, or the mean of the two middle values for an even sample. The pooled median uses individual sales, not an average of city medians. The report displays fractional dollar amounts to cents; day medians retain fractional values.
 
-Days on market is contract date minus list date in calendar days, requiring two valid ISO dates and a nonnegative interval. Zero-day intervals are retained. Missing dates are not zero. Timing has its own sample size and is independent of the price filter. Missingness is not random: off-market and new-construction sales are less represented, so timing comparisons can be biased. No values are imputed.
+Days on market is contract date minus list date in calendar days, requiring two valid ISO dates and a qualifying price. Zero-day intervals are retained. Missing dates are not zero. Timing has its own sample size. Missingness is not random: off-market and new-construction sales are less represented, so timing comparisons can be biased. No values are imputed.
 
-Cities are grouped by city and state. Campus coverage counts distinct nearest-campus assignments from the coordinates, not city labels. No distance analysis is presented. Avoid interpreting sample differences as causal effects or citywide population estimates; comparisons do not control for home size, age, or neighborhood, and sample sizes vary.
+Cities are grouped by city and state. Campus coverage counts distinct nearest-campus assignments from the coordinates, not city labels. Q10 uses straight-line miles. Missing distances are excluded only from the median and histogram. Avoid interpreting sample differences as causal effects or citywide population estimates; comparisons do not control for home size, age, or neighborhood, and sample sizes vary.
 
-`home_type` is unreliable and is not analyzed. Zero/missing living areas, extreme lot sizes, bathroom counts, tax amounts, and assessed values are not used in metrics. Assessed value is not sale price. The site documents all five warning areas from the original description sheet.
+`home_type` is unreliable and is not analyzed. Zero/missing living areas, extreme lot sizes, bathroom counts and assessed values are not used in metrics. Q6 divides total positive tax by total price for the same sales, requiring tax below 10% of price. The site documents all five warning areas from the original description sheet.
 
 ## Validation
 
 `scripts/verify_data.py` opens the supplied SQLite file read-only and independently checks every summary for the overall dataset and all 18 city groups: counts, median price, eligible price sample, exclusion count, median timing, timing sample, high-price count, missing closing dates, date bounds, campus and state coverage. It checks five SHA-256 hashes from the original download. All checks passed.
 
-JavaScript syntax passed Node's syntax check. Browser checks passed for initial cards, 18 chart bars, city selection (Champaign), bar selection (Davis), ascending sort, reset, CSV export, and no console warnings/errors. Layouts were inspected at 1280px and 390px; neither produced page-level horizontal overflow. Mobile tables intentionally scroll within their container. Full source/raw-data links are relative and compatible with repository-subpath hosting.
+`scripts/test_report.py` uses pandas and Playwright to compare rendered charts to SQLite results and test dashboard interactions. See [verification instructions](scripts/README.md).
 
-## Future GitHub Pages setup — not deployed
+## GitHub Pages
 
-You do not need to perform these steps until you have created your GitHub account and are ready to publish.
-
-1. Sign in to GitHub and open the professor's starter repository. Choose **Use this template → Create a new repository** if available; otherwise fork it. Use a public repository for straightforward free GitHub Pages hosting.
-2. Upload the completed project's contents to the repository root. `index.html`, `assets/`, `data/`, `docs/`, `scripts/`, `README.md`, and `AGENT_LOG.md` belong directly in the root, not inside an extra enclosing folder. Preserve the starter's `.github/workflows/pages.yml` and `AGENTS.md`. No build command or dependency setup is needed.
-3. Until you are ready, leave GitHub Pages disabled. The existing workflow attempts publication on pushes to `main`.
-4. When ready, open **Settings → Pages**, choose **GitHub Actions** as the source, then **Actions → Publish site to GitHub Pages → Run workflow**.
-5. Wait for a green check and open the URL shown by the workflow, normally `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`. Verify the cards, chart, dropdown, and download again on that URL.
-
-The original workflow has not been changed. There is no live public URL yet. The agent can guide these account and upload steps later; you do not need to install tools or run commands.
+The existing workflow publishes the repository root when main is pushed. All runtime assets are local and relative. No build or server-side processing is required.
 
 ## Files and tools
 
 - `index.html`: accessible dashboard structure and methodology.
 - `assets/styles.css`: responsive styling, system fonts, keyboard focus and reduced-motion support.
 - `assets/app.js`: view selection, chart/table rendering and CSV export.
+- `assets/analysis.js` and `assets/sales.js` provide the ten charts and compact listing data.
 - `assets/data.js`: calculated dataset summaries.
 - `scripts/build_data.py`, `scripts/verify_data.py`: reproducible generation and independent validation (Python standard library only; development tools, not required to view or publish).
 - `scripts/original_checksums.json`: original dataset integrity record.
