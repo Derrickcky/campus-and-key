@@ -27,3 +27,7 @@ For browser verification only, scripts/test_report.py needs pandas, Playwright a
 Run `python scripts/test_explorer.py` with the same REPORT_URL as the report checks. It requires Chromium and Playwright. On localhost or HTTPS it tests the clipboard, both slider handles, keyboard sorting and the filtered medians and counts from SQLite. Set SCREENSHOTS=docs/review to refresh the review images.
 
 The optional map generator uses the standard library. Supply the path to [states-10m.json from us-atlas 3.0.1](https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json) as the argument to `python scripts/build_map.py`. It writes assets/states.js for the contiguous states and DC. The projection and median coordinate positions use the same linear longitude and latitude scales in assets/app.js.
+
+## Visual design checks
+
+Run `scripts/test_design.py` with the same Python Playwright and Chromium setup as the other browser suites. Set REPORT_URL to the local site and AXE_JS to the absolute path of axe-core 4.14.1's axe.min.js file. Axe is a test dependency only. The suite exercises 13 viewport widths in both themes and runs axe checks on the desktop, tablet and mobile review sizes. Set DESIGN_SHOTS to the desired output directory to capture after images. The before images in docs/review/design-one were captured from main at 9ec8a95 with the same viewports and themes.

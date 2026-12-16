@@ -88,7 +88,7 @@ with sync_playwright() as pw:
         page.select_option('#'+key,val)
     for key, val in dict(low='300000',high='550000',near='2',far='5').items():
         page.fill('#'+key,val)
-    pin = '#map [aria-label="Madison, WI"]'
+    pin = '#map [aria-label$="Madison, WI"]'
     page.click(pin)
     where = """sale_date LIKE '2025-%' AND beds=3 AND has_basement=1
                AND sale_price BETWEEN 300000 AND 550000 AND miles_to_campus BETWEEN 2 AND 5"""
@@ -137,7 +137,7 @@ with sync_playwright() as pw:
             assert page.locator(selector).evaluate_all(
                 'nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)'), (width,selector)
         if width==390:
-            page.click('#key [aria-label="Davis, CA"]')
+            page.click('#key [aria-label$="Davis, CA"]')
             check("city='Davis' AND state='CA'")
             assert page.locator('.table-panel tbody tr').first.evaluate('n=>getComputedStyle(n).display')=='block'
             shot('.pair','comparison')

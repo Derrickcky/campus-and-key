@@ -87,8 +87,8 @@
     g.innerHTML=`<line x1="${lon}" y1="${lat}" x2="${x}" y2="${y}"/><circle cx="${lon}" cy="${lat}" r="6"/>`;
     svg.append(g);
     const pin=document.createElement('button');
-    pin.innerHTML=`<b>${i+1}</b><span>${name(c)}</span>`;
-    pin.setAttribute('aria-label',name(c));
+    pin.innerHTML=`<b>${i+1}</b> <span>${name(c)}</span>`;
+    pin.setAttribute('aria-label',(i+1)+' '+name(c));
     pin.style.left=x/10+'%';
     pin.style.top=y/5.7+'%';
     $('map').append(pin);

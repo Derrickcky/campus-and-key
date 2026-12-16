@@ -4,9 +4,17 @@ A responsive real estate research dashboard for comparing completed home sales a
 
 ## Review the website
 
-Use the Q1–Q10 links below the introduction to jump to each analysis. Q1–Q6 stay fixed. Q7–Q10 each have independent inputs. Green highlights the reported results, including ties. Q3 highlights changed ranks and Q10 marks the median interval.
+Select **Analysis** in the header and use the Q1–Q10 links to jump to each analysis. Q1–Q6 stay fixed. Q7–Q10 each have independent inputs. Green highlights the reported results, including ties. Q3 highlights changed ranks and Q10 marks the median interval.
 
 You can also open `index.html` directly in a browser: the prepared summaries are loaded from a local JavaScript file, so no server or tools are required. Keep `index.html` beside its `assets/`, `docs/`, and `data/` folders.
+
+## Design round one · Visual identity
+
+[Before and after screenshots in both themes](docs/review/design-one/README.md)
+
+The header links to the overview, map, comparison, analysis, insights and methods. Summary cards appear above the filter controls. On narrow screens Q9 uses horizontal bars to keep all twelve month labels readable. The campus drawing, house-and-key mark and metric icons are original SVG artwork for Campus & Key.
+
+Inter and Source Serif 4 are local Latin variable WOFF2 files from Fontsource 5.3.2. See the [Inter license](assets/fonts/inter-LICENSE.txt) and [Source Serif 4 license](assets/fonts/source-serif-4-LICENSE.txt), both SIL OFL 1.1. No external font requests are made.
 
 ## Round two · interactive market explorer
 
@@ -63,7 +71,8 @@ The existing workflow publishes the repository root when main is pushed. All run
 ## Files and tools
 
 - `index.html`: accessible dashboard structure and methodology.
-- `assets/styles.css`: responsive styling, system fonts, keyboard focus and reduced-motion support.
+- `assets/styles.css`: base styling, fallback fonts, keyboard focus and reduced-motion support.
+- `assets/brand.css`, `assets/mark.svg` and `assets/fonts/` provide the visual identity.
 - `assets/app.js`: view selection, chart/table rendering and CSV export.
 - `assets/analysis.js` and `assets/sales.js` provide the ten charts and compact listing data.
 - `assets/data.js`: calculated dataset summaries.
