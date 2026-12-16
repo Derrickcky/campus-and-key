@@ -31,3 +31,7 @@ The optional map generator uses the standard library. Supply the path to [states
 ## Visual design checks
 
 Run `scripts/test_design.py` with the same Python Playwright and Chromium setup as the other browser suites. Set REPORT_URL to the local site and AXE_JS to the absolute path of axe-core 4.14.1's axe.min.js file. Axe is a test dependency only. The suite exercises 13 viewport widths in both themes and runs axe checks on the desktop, tablet and mobile review sizes. Set DESIGN_SHOTS to the desired output directory to capture after images. The before images in docs/review/design-one were captured from main at 9ec8a95 with the same viewports and themes.
+
+## Interaction checks
+
+Run `python scripts/test_interaction.py` with the same REPORT_URL and Chromium setup. It measures chart geometry against displayed values, tick spacing, diverging bar baselines, tooltip bounds, ties, keyboard and touch navigation, sorting, slider input and reduced motion. Set INTERACTION_SHOTS to a directory to save examples. The before and after gallery uses matching device settings and themes from the two revisions.

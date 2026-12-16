@@ -51,13 +51,11 @@
     panel.querySelector('.answer').textContent = answer;
     const plot = panel.querySelector('.plot');
     plot.className = 'plot '+type;
-    const max = Math.max(1,...data.map(r => Math.abs(r.v)));
     plot.innerHTML = data.map(r => {
-      const size = 100*Math.abs(r.v)/max;
-      return `<div class="mark ${highlights.includes(r)?'winner':''} ${r.v<0?'negative':''}"
-        style="--size:${size}%"><span>${r.label || r.name}</span><span class="rail" aria-hidden="true"><i></i></span>
+      return `<div class="mark ${highlights.includes(r)?'winner':''} ${r.v<0?'negative':''}"><span>${r.label || r.name}</span><span class="rail" aria-hidden="true"><i></i></span>
         <span>${r.v===null?'—':format(r.v)}${r.detail?`<small>${r.detail}</small>`:''}</span></div>`;
     }).join('');
+    MarketUI.chart(panel,data,highlights,format);
   }
   function single(panel, data, fn, label, fmt, type) {
     const winners = extreme(data,fn);
