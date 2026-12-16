@@ -18,6 +18,16 @@ You can also open `index.html` directly in a browser: the prepared summaries are
 - Compare two cities under the same non-city filters. The chart, table and CSV retain all cities, with the selected city highlighted on screen. Sort the table using any column heading with a click, Enter or Space. The download follows the table order. Small screens show rows as cards and use a numbered map key.
 - Map dots use the separate median latitude and longitude of all transactions per city and state. Labels are offset for nearby towns. The locally bundled state boundaries come from [US Atlas 3.0.1](https://github.com/topojson/us-atlas) based on Census Bureau geography. See the [license](docs/us-atlas-license.txt). No tile service or API key is needed.
 
+## Round three · Insights
+
+Select **Insights** in the header or visit `#insights` after Q10. [Desktop view](docs/review/insights-light.png) · [Mobile dark mode](docs/review/insights-dark.png)
+
+P1 compares Athens, GA across all sales, removal of its single largest sale, and the inclusive price rule applied to every city. The chart and table use the original listing sample, independent of dashboard settings. Removing the $81,510,000 record alone moves Athens from ninth to eleventh by mean price. The median stays at $370,000. The chart uses a zero baseline and the mean difference is calculated before rounding.
+
+P2 reflects on using Codex for interactive analysis and website development, checking results independently with pandas and SQL, and manually triggering a new GitHub Actions workflow after a publishing failure.
+
+`scripts/test_insights.py` compares the browser results to read-only SQLite queries and Python medians. It checks the prose lengths, navigation, filter independence and responsive layouts in both themes.
+
 ## Findings verified against the dataset
 
 - 35,442 completed-sale rows, across 18 cities, 11 states, and 11 nearest-campus areas.

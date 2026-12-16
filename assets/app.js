@@ -100,7 +100,7 @@
   });
   let results=[],order='median',direction=-1;
   const columns=['city','sales','count','median','dom'];
-  const headers=[...document.querySelectorAll('thead th')];
+  const headers=[...document.querySelectorAll('.table-panel thead th')];
   const labels=headers.map(h=>h.textContent);
   headers.forEach((h,i)=>{
     h.innerHTML=`<button>${labels[i]} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7L8 2L13 7Z"/><path d="M3 9L8 14L13 9Z"/></svg></button>`;

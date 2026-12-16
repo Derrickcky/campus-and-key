@@ -11,10 +11,12 @@
 <script src="assets/app.js" defer></script>
 <link rel="stylesheet" href="assets/explorer.css">
 <script src="assets/analysis.js" defer></script>
+<link rel="stylesheet" href="assets/insights.css">
+<script src="assets/insights.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to dashboard</a>
-<header><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">⌂</span> Campus <i>&</i> Key</a><nav aria-label="Main"><a href="#comparison">City comparison</a><a href="#methodology">About the data <span aria-hidden="true">→</span></a></nav><button id="theme" aria-pressed="false">☾ Dark mode</button></header>
+<header><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">⌂</span> Campus <i>&</i> Key</a><nav aria-label="Main"><a href="#comparison">City comparison</a><a href="#insights">Insights</a><a href="#methodology">About the data <span aria-hidden="true">→</span></a></nav><button id="theme" aria-pressed="false">☾ Dark mode</button></header>
 <main id="main">
 <section class="hero"><div><p class="eyebrow"><span class="dot"></span> THE COLLEGE-TOWN HOUSING REPORT</p><h1>College towns.<br>Real estate, <em>in focus.</em></h1><p class="intro">Explore what homes sold for near university campuses. Compare local markets and see the numbers behind the neighborhoods.</p></div><aside class="hero-note"><span class="line-house" aria-hidden="true">⌂</span><p>One dataset.<br>Many local stories.</p><small>Completed sales · Collected March 2026</small></aside></section>
 <nav id="questions" aria-label="Research questions"><strong>Explore the report</strong></nav>
@@ -55,6 +57,42 @@
 <aside class="insights"><article class="insight-card"><p class="eyebrow">THE BIG PICTURE</p><h2>Different towns.<br>Different markets.</h2><div id="findings"></div><span class="insight-art" aria-hidden="true">⌂ ⌂ ⌂</span></article><article class="panel small-panel"><p class="eyebrow">READ THE NUMBERS</p><h3>Why use the median?</h3><p>The midpoint is less sensitive to unusually expensive sales than an average. It describes this sample, not the value of every home in a city.</p></article><article class="quality-note"><span aria-hidden="true">ⓘ</span><div><strong>Transparency comes standard.</strong><p id="quality"></p><a href="#methodology">See our calculation rules ↓</a></div></article></aside></section>
 <section class="panel table-panel"><div class="section-head"><div><p class="eyebrow">THE LOCAL DETAILS</p><h2>Your city comparison, at a glance.</h2><p>Counts, prices, and timing for every city in the sample.</p></div><button id="download" type="button">Download summary ↓</button></div><div class="table-scroll"><table><caption class="sr-only">City statistics in the selected table order. Highlighted row is the selected city.</caption><thead><tr><th scope="col">City / state</th><th scope="col">Matching sales</th><th scope="col">Timing sample</th><th scope="col">Median price</th><th scope="col">Median days*</th></tr></thead><tbody id="city-table"></tbody></table></div><p class="panel-foot">*Listing to contract, using qualifying prices and complete date pairs. Timing sample counts sales with both dates. Select a city by its name. Use any column heading to reverse its sort order.</p></section>
 <div id="report"></div>
+<section id="insights" aria-labelledby="insights-title">
+  <h2 id="insights-title">Insights</h2>
+  <article id="p1" class="panel">
+    <p class="eyebrow">P1 &nbsp; / &nbsp; DATA QUALITY</p>
+    <h3>How one sale changed Athens’ market ranking</h3>
+    <div class="story">
+      <div class="prose">
+        <p>How expensive is Athens, Georgia, compared with other college towns? The answer depends on what counts as a typical sale. One Athens record lists a sale price of <strong data-value="peak"></strong>. The <a href="docs/data_description_sheet.md">data guide</a> flags implausible prices, but the record alone cannot tell us whether this figure was entered incorrectly or reflects an unusual transaction.</p>
+        <p>I first kept every sale, as in <a href="#q2">Q2</a>. Athens ranked <strong data-value="before"></strong> by mean price among <span data-value="cities"></span> cities. Removing only that record lowered the mean by <strong data-value="effect"></strong> and moved Athens behind Madison, Wisconsin, and State College, Pennsylvania. All other cities kept their original sales for this comparison.</p>
+        <p>I then applied the same rule to every city, keeping prices from $10,000 through $5,000,000 inclusive. The rule excluded <span data-value="low"></span> sales below the range and <span data-value="high"></span> above it in Athens, including the largest sale. As <a href="#q3">Q3</a> shows, Athens finished <strong data-value="after"></strong>. Its median stayed at <strong data-value="median"></strong> in all three comparisons.</p>
+        <p>For a buyer setting a budget, that stable midpoint is useful. Every dollar in an unusually large sale pulls up the mean, while the median depends on the middle of the sorted prices. A buyer can use that midpoint as a starting point, then compare homes with similar bedroom counts and distances to campus.</p>
+      </div>
+      <figure>
+        <figcaption>Mean sale price in Athens, GA</figcaption>
+        <div id="athens-bars" aria-hidden="true"></div>
+        <p class="scale">Bars start at $0. The line marks the median. Differences use unrounded means.</p>
+        <table>
+          <caption>Athens sales and rank by mean price across cities</caption>
+          <thead><tr><th scope="col">Sample</th><th scope="col">Sales</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Rank</th></tr></thead>
+          <tbody id="athens-rows"></tbody>
+        </table>
+      </figure>
+    </div>
+  </article>
+  <article id="p2" class="panel">
+    <p class="eyebrow">P2 &nbsp; / &nbsp; WORKING WITH A CODING AGENT</p>
+    <h3>Where I prefer Codex and where I prefer SQL</h3>
+    <div class="prose">
+      <p>I prefer using a coding agent for complex website development and interactive data analysis. For independent numerical verification, I prefer pandas and SQL. The difference was especially clear when a single question needed to work for many combinations of filters.</p>
+      <p>In a Jupyter notebook, I can write a query, inspect the rows it returns, and check the median one step at a time. That gives me direct control over each calculation. On the website, a visitor can change the price range and expect the chart, sales count, and written answer to agree immediately. Codex made it more efficient to build and test those connections across the site.</p>
+      <p>Codex implemented the ten analytical questions and their visualizations, developed ten interactive features, and tested them in Chromium. We used Python, pandas, and SQLite to verify the results independently. I reviewed the implementation plans, approved changes, and checked the dashboard and filter controls on the live site.</p>
+      <p>Deployment also showed me where I needed to step in. We encountered cloud connection problems, and a GitHub Pages deployment failed when the publishing step could not find the uploaded artifact. I manually triggered a new GitHub Actions workflow to resolve the issue. Seeing the updated dashboard online was a separate check from knowing that the calculations passed.</p>
+    </div>
+  </article>
+</section>
+
 <section id="methodology" class="methodology"><div><p class="eyebrow">BUILT ON TRANSPARENCY</p><h2>A clear view starts<br>with clear rules.</h2><p id="date-range"></p><a href="docs/data_description_sheet.md">Read the original data description</a><br><a href="data/college_town_home_sales.csv" download>Download the original CSV ↓</a></div><div class="rules"><details open><summary>What counts as a sale or a valid price?</summary><p>Each row is one completed sale. Total sales includes every row, even with a missing closing date. Price and timing statistics use $10,000 through $5,000,000 inclusive. Q2 and Q9 use all prices. Q3 ranks both all prices and valid prices. Q9 requires a closing date. Price and mileage endpoints are inclusive. City groups use both city and state. These are sample comparisons, not estimates of an entire housing market.</p></details><details><summary>How do we calculate days on market?</summary><p>Contract date minus list date, in calendar days. Both dates must be valid. Same-day contracts count as zero; missing dates never do. We do not use closing date to measure days on market. Missing listing histories are not random, so timing describes only the usable subset and may underrepresent new construction or off-market sales.</p></details><details><summary>How do we handle duplicates and unreliable fields?</summary><p>Each listing_id is counted once. We never deduplicate by address. Missing basement flags appear as Unknown. Missing closing dates remain eligible until a year is selected. Missing distances are excluded from distance filters. Missing values are never filled with zero. Repeated street addresses are kept: they can represent separate apartments or separate sales. ZIP codes, county FIPS codes, and parcel numbers remain text. We do not analyze home type because it is unreliable. We also avoid price per square foot, lot size, bathroom and assessment analyses because of missing or implausible values; Q6 screens tax amounts against sale prices. Campus groups use the university field.</p></details><details><summary>Where did the data come from?</summary><p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026 from public property listings. Values reflect the collection source and were not verified against county records. Campus assignments use nearest campus coordinates; distance is straight-line, not driving distance. All five supplied dataset files are preserved unchanged.</p></details></div></section>
 <noscript><p>This dashboard needs JavaScript enabled to display its calculations. The original data and description links remain available.</p></noscript>
 </main><footer><a class="brand" href="./">Campus <i>&</i> Key</a><p>A closer look at college-town housing.<br>Class research project · Dataset v1.0 · Not a live market feed</p><a href="#main">Back to top ↑</a></footer>
