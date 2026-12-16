@@ -103,7 +103,7 @@
   const headers=[...document.querySelectorAll('.table-panel thead th')];
   const labels=headers.map(h=>h.textContent);
   headers.forEach((h,i)=>{
-    h.innerHTML=`<button>${labels[i]} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7L8 2L13 7Z"/><path d="M3 9L8 14L13 9Z"/></svg></button>`;
+    h.innerHTML=`<button>${labels[i]} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 2l4 4M8 2v6"/><path d="M4 10l4 4 4-4M8 14V8"/></svg></button>`;
     h.firstChild.onclick=()=>{
       direction=order===columns[i]?-direction:1;
       order=columns[i];
@@ -118,13 +118,41 @@
     });
   }
   function table() {
-    headers.forEach((h,i)=>h.setAttribute('aria-sort',columns[i]===order?(direction>0?'ascending':'descending'):'none'));
-    $('city-table').innerHTML=sorted(order,direction).map(c=>
+    headers.forEach((h,i)=>{
+      const active=columns[i]===order;
+      const next=active && direction>0?'descending':'ascending';
+      if(active) h.setAttribute('aria-sort',direction>0?'ascending':'descending');
+      else h.removeAttribute('aria-sort');
+      h.firstChild.setAttribute('aria-label',labels[i]+', sort '+next);
+    });
+    const sortText='Sorted by '+labels[columns.indexOf(order)]+' · '+(direction>0?'Ascending':'Descending');
+    if ($('sort-state').textContent!==sortText) $('sort-state').textContent=sortText;
+    const ordered=sorted(order,direction);
+    $('city-table').innerHTML=ordered.map(c=>
       `<tr class="${c.active?'selected':''}"><td><button>${name(c)}</button></td>`+
       [num(c.sales),num(c.count),money(c.median),num(c.dom)].map((v,i)=>
         `<td data-label="${labels[i+1]}">${v}</td>`).join('')+'</tr>').join('');
+    $('city-table').querySelectorAll('button').forEach((el,i)=>{
+      el.setAttribute('aria-pressed',String(ordered[i].active));
+      annotate(el,ordered[i]);
+    });
   }
-  $('city-table').onclick=e=>{if(e.target.matches('button')) choose(e.target.textContent);};
+  function annotate(el,c) {
+    const detail=c.sales?num(c.sales)+' sales · Median '+money(c.median):'No matching sales';
+    el.dataset.tip=name(c)+'\n'+detail+(c.dom==null?'':'\n'+num(c.dom)+' median days to contract');
+    if(el.matches('button')) el.setAttribute('aria-description',detail);
+  }
+  // City selection rebuilds the rows. Restore the triggering control by city name.
+  function selectCity(e) {
+    const el=e.target.closest('button');
+    if (!el) return;
+    const scope=e.currentTarget;
+    const city=el.querySelector('.bar-label')?.textContent || el.textContent;
+    choose(city);
+    const replacement=Array.from(scope.querySelectorAll('button')).find(b=>b.getAttribute('aria-pressed')==='true');
+    replacement.focus({preventScroll:true});
+  }
+  $('city-table').onclick=selectCity;
   function chart() {
     const sort=$('sort').value;
     const rows=sorted(sort==='name'?'city':'median',sort==='price-desc'?-1:1);
@@ -132,11 +160,9 @@
     $('chart').innerHTML=rows.map(c=>`<button class="bar-row" aria-pressed="${c.active}">
       <span class="bar-label">${name(c)}</span><span class="track"><span class="bar" style="display:block;width:${100*c.median/max}%"></span></span>
       <span class="bar-value">${money(c.median)}</span></button>`).join('');
+    $('chart').querySelectorAll('button').forEach((el,i)=>annotate(el,rows[i]));
   }
-  $('chart').onclick=e=>{
-    const button=e.target.closest('button');
-    if(button) choose(button.firstElementChild.textContent);
-  };
+  $('chart').onclick=selectCity;
   function compare() {
     for(const [id,target] of [['first','left'],['second','right']]) {
       const c=results.find(c=>name(c)===$(id).value);
@@ -160,6 +186,7 @@
   };
 
   function render() {
+    MarketUI.hide();
     const [city,year,beds,basement,low,high,near,far]=ids.map(id=>$(id).value);
     $('from').value=near;
     $('from').setAttribute('aria-valuetext',near+' miles');
@@ -169,6 +196,13 @@
     $('slider').style.setProperty('--end',100*far/15.1+'%');
     $('from').style.zIndex=+near===15.1?2:1;
     const invalid=!$('filters').matches(':valid') || +low>+high || +near>+far;
+    for(const id of ['low','high','near','far']) {
+      const field=$(id);
+      const reversed=['low','high'].includes(id)? +low>+high : +near>+far;
+      field.setAttribute('aria-invalid',String(!field.validity.valid || reversed));
+      if(invalid) field.setAttribute('aria-describedby','notice');
+      else field.removeAttribute('aria-describedby');
+    }
     $('share').disabled=invalid;
     $('shared').textContent='';
     if(!invalid) save();
@@ -185,8 +219,9 @@
       const {pin,key,g}=pins[i];
       for(const b of [pin,key]) {
         b.setAttribute('aria-pressed',String(active));
-        b.title=name(c)+' · '+num(stats.sales)+' sales · '+money(stats.median);
+        annotate(b,{...c,...stats});
       }
+      g.dataset.tip=pin.dataset.tip;
       g.classList.toggle('active',active);
       if(active) svg.append(g);
       return {...c,...stats,active};

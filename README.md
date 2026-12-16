@@ -8,6 +8,16 @@ Select **Analysis** in the header and use the Q1–Q10 links to jump to each ana
 
 You can also open `index.html` directly in a browser: the prepared summaries are loaded from a local JavaScript file, so no server or tools are required. Keep `index.html` beside its `assets/`, `docs/`, and `data/` folders.
 
+## Design round two · Visualization and interaction
+
+[Paired chart, map, table and control screenshots](docs/review/design-two/README.md)
+
+The ten report charts have labeled scales. Ordinary bars start at zero. Changes in price and rank share a centered zero with equal spacing for positive and negative values. Ticks adjust to the current sample. Text identifies tied leaders, declines, rank movements and the Q10 median interval.
+
+Hover, tap or focus a chart value to inspect it. Tab enters a chart once. Arrow keys move between values, Home and End jump to either end, Enter or Space shows the details, and Escape dismisses them. City buttons retain keyboard focus when the view updates. Table headings announce the next sort action and the text above the table reports the current order.
+
+The presentation layer lives in `assets/interaction.js` and `assets/interaction.css`. It uses the existing report values and adds no external service or runtime library.
+
 ## Design round one · Visual identity
 
 [Before and after screenshots in both themes](docs/review/design-one/README.md)
