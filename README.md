@@ -2,6 +2,39 @@
 
 A responsive real estate research dashboard for comparing completed home sales across college towns. Built with plain HTML, CSS, and JavaScript, with no framework, package installation, external fonts, analytics, or API keys.
 
+[Open Campus & Key](https://derrickcky.github.io/campus-and-key/) · [Public repository](https://github.com/Derrickcky/campus-and-key)
+
+The project examines 35,442 transactions across 18 city and state pairs and 11 campus areas. The five original copies in [data/](data/) share the name `college_town_home_sales` with extensions `.csv`, `.xlsx`, `.sqlite`, `.duckdb` and `.parquet`. They represent the same listings. [Source definitions](docs/data_description_sheet.md) and [SHA-256 records](scripts/original_checksums.json) document the release.
+
+OpenAI Codex assisted with implementation and browser testing. This final design session used Codex based on GPT-6. Earlier sessions require separate model confirmation from their original records.
+
+### Research guide
+
+| Question | What the chart answers |
+| --- | --- |
+| Q1 | Which city has the highest median valid sale price? |
+| Q2 | Which city has the largest percentage gap between mean and median across all sales? |
+| Q3 | How do city mean-price ranks move when the valid range is applied? |
+| Q4 | Which campus medians rose or fell from 2024 to 2025? |
+| Q5 | Which campuses have the shortest and longest median times to contract? |
+| Q6 | Where are eligible annual taxes highest and lowest relative to total sale prices? |
+| Q7 | Which city has the lowest median for an exact bedroom count, and how many homes sold? |
+| Q8 | Which city has the shortest median time to contract in an inclusive price range? |
+| Q9 | Which months tie for peak dated sales for a city and year? |
+| Q10 | How many homes meet the campus, budget and bedroom criteria, and what is their median distance? |
+
+The ten explorer features cover global filters and KPIs, a selectable local map, synchronized distance sliders and numeric fields, four basement states, shareable filter URLs, paired city comparisons, keyboard-sortable results, responsive layouts, saved light and dark themes, and data and methods. Insights covers the Athens outlier (P1) and the author's experience using a coding agent (P2).
+
+## Design round three · Final polish and quality assurance
+
+[Round one](https://github.com/Derrickcky/campus-and-key/pull/4) established the visual identity. [Round two](https://github.com/Derrickcky/campus-and-key/pull/5) refined charts and interactions. [Round three](https://github.com/Derrickcky/campus-and-key/pull/6) builds separately on `1d94f0e`. See the [paired screenshots](docs/review/design-three/README.md).
+
+- The dashboard checks the bundled release before rendering. Missing files, malformed records or missing comparison groups show recovery links at all ten questions. Retry reloads the same URL. P2 and Methods stay available. A missing map outline leaves city selection available.
+- Invalid ranges identify the affected fields. Reset filters restores the default view and keyboard focus. Zero results remain distinct from unavailable data.
+- On small screens, header and question links have taller targets, fields use larger text, and numbered map controls have more space.
+
+Run `python scripts/test_edge.py` with the same `REPORT_URL` and Chromium setup as the [other browser suites](scripts/README.md). It intercepts browser requests without editing the source data. The release checks in `assets/availability.js` are specific to this bundled snapshot, including map locations and required comparison years. Recheck them if replacing the dataset.
+
 ## Review the website
 
 Select **Analysis** in the header and use the Q1–Q10 links to jump to each analysis. Q1–Q6 stay fixed. Q7–Q10 each have independent inputs. Green highlights the reported results, including ties. Q3 highlights changed ranks and Q10 marks the median interval.
@@ -76,7 +109,7 @@ Cities are grouped by city and state. Campus coverage counts distinct nearest-ca
 
 ## GitHub Pages
 
-The existing workflow publishes the repository root when main is pushed. All runtime assets are local and relative. No build or server-side processing is required.
+The existing workflow publishes the repository root when main is pushed. All runtime assets are local and relative. No build or server-side processing is required. Check the Pages run after merging. If an artifact conflict recurs, start a fresh workflow dispatch from main instead of retrying the failed job.
 
 ## Files and tools
 

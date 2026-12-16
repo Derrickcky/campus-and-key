@@ -1,5 +1,9 @@
 'use strict';
 (() => {
+  if (!document.getElementById('availability').hidden) {
+    document.querySelector('#p1 .story').innerHTML='<a href="#availability">Reload sales data to see the Athens analysis.</a>';
+    return;
+  }
   // Use every listing, independent of the explorer and question controls.
   const prices = HOME_DATA.cities.map(() => []);
   for (const [city, , price] of SALES.rows) prices[city].push(price);

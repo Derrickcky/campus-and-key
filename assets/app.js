@@ -1,6 +1,40 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
+  function theme(dark) {
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    $('theme').setAttribute('aria-pressed',String(dark));
+    $('theme').textContent=dark?'☀ Light mode':'☾ Dark mode';
+  }
+  try {theme(localStorage.getItem('ck-theme')==='dark');} catch {theme(false);}
+  $('theme').onclick=()=>{
+    theme(document.documentElement.dataset.theme!=='dark');
+    try {localStorage.setItem('ck-theme',document.documentElement.dataset.theme);} catch {}
+  };
+
+  // Offset labels only. Dots and state geometry share an equirectangular projection.
+  const offsets={
+    'Davis':[130,330], 'Middleton':[388,38], 'Madison':[590,38],
+    'Iowa City':[355,117], 'Champaign':[355,185], 'Savoy':[355,253],
+    'Urbana':[355,321], 'West Lafayette':[355,389], 'Lafayette':[510,480],
+    'Newberry':[600,540], 'Gainesville':[862,535], 'Athens':[875,464],
+    'Pittsboro':[906,407], 'Chapel Hill':[906,350], 'Carrboro':[906,293],
+    'Charlottesville':[906,236], 'State College':[906,179], 'Ann Arbor':[855,95]
+  };
+  const availability=$('availability');
+  availability.classList.remove('loading');
+  if (!releaseAvailable(window.HOME_DATA,window.SALES,offsets)) {
+    availability.innerHTML=`<h2>Sales data unavailable</h2>
+      <p>The local files are missing, incomplete or unreadable. Retry to reload your saved view.</p>
+      <button>Retry loading</button> · <a href="#methodology">Data and methods</a>`;
+    availability.querySelector('button').onclick=()=>location.reload();
+    for (const id of ['market-map','compare','comparison']) {
+      $(id).innerHTML='<a href="#availability">Sales data unavailable · Return to retry</a>';
+    }
+    for(const el of document.querySelectorAll('#explorer .toolbar,.metrics,#filters,#notice,.table-panel,#chart-help')) el.hidden=true;
+    return;
+  }
+  availability.hidden=true;
   const {cities,overall} = HOME_DATA;
   const name = c => c.city+', '+c.state;
   const num = n => n==null?'—':n.toLocaleString('en-US');
@@ -26,20 +60,22 @@
   $('first').value='Champaign, IL';
   $('second').value='Madison, WI';
   for(const id of ['year','beds']) {
-    [...new Set(sales.map(r=>r[id]).filter(Boolean))].sort((a,b)=>a-b)
+    [...new Set(sales.map(r=>r[id]).filter(v=>v!==null && v!==''))].sort((a,b)=>a-b)
       .forEach(v=>$(id).add(new Option(v,v)));
   }
   function restore() {
     $('filters').reset();
+    let ignored=false;
     const params=new URLSearchParams(location.search);
     for(const id of ids) {
       const field=$(id), value=params.get(id);
       if (value===null) continue;
-      if (field.options && ![...field.options].some(o=>o.value===value)) continue;
+      if (field.options && ![...field.options].some(o=>o.value===value)) { ignored=true; continue; }
       field.value=value;
-      if (!field.validity.valid) field.value=field.defaultValue;
+      if (!field.validity.valid) { ignored=true; field.value=field.defaultValue; }
     }
     render();
+    if (ignored) $('notice').prepend('Invalid link values were reset to defaults. ');
   }
   function save() {
     const url=new URL(location.href);
@@ -55,28 +91,12 @@
       $('shared').textContent='Link copied';
     } catch { window.prompt('Copy your filtered link',link.href); }
   };
-  function theme(dark) {
-    document.documentElement.dataset.theme=dark?'dark':'light';
-    $('theme').setAttribute('aria-pressed',String(dark));
-    $('theme').textContent=dark?'☀ Light mode':'☾ Dark mode';
-  }
-  try {theme(localStorage.getItem('ck-theme')==='dark');} catch {theme(false);}
-  $('theme').onclick=()=>{
-    theme(document.documentElement.dataset.theme!=='dark');
-    try {localStorage.setItem('ck-theme',document.documentElement.dataset.theme);} catch {}
-  };
-
-  // Offset labels only. Dots and state geometry share an equirectangular projection.
-  const offsets={
-    'Davis':[130,330], 'Middleton':[388,38], 'Madison':[590,38],
-    'Iowa City':[355,117], 'Champaign':[355,185], 'Savoy':[355,253],
-    'Urbana':[355,321], 'West Lafayette':[355,389], 'Lafayette':[510,480],
-    'Newberry':[600,540], 'Gainesville':[862,535], 'Athens':[875,464],
-    'Pittsboro':[906,407], 'Chapel Hill':[906,350], 'Carrboro':[906,293],
-    'Charlottesville':[906,236], 'State College':[906,179], 'Ann Arbor':[855,95]
-  };
   const svg=$('map').querySelector('svg');
-  svg.innerHTML='<path id="land" fill-rule="evenodd" d="'+STATES+'"/>';
+  if(typeof window.STATES!=='string' || !/^M[0-9MZL,. \-]+$/i.test(window.STATES)) {
+    $('map').hidden=true;
+    $('market-map').querySelector('.panel-foot').textContent='Map unavailable. Select a city from the list instead.';
+    $('key').classList.add('list-only');
+  } else svg.innerHTML='<path id="land" fill-rule="evenodd" d="'+STATES+'"/>';
   function choose(value) {
     $('city').value=value;
     render();
@@ -226,8 +246,16 @@
       if(active) svg.append(g);
       return {...c,...stats,active};
     });
-    $('notice').textContent=invalid?'Check the ranges. Enter nonnegative values with minimum ≤ maximum and distances in tenths up to 15.1 miles.':
-      rows.length?'':'No matching sales. Adjust the filters or reset your view.';
+    const problems=[];
+    if (!$('low').validity.valid || !$('high').validity.valid) problems.push('Enter both prices as nonnegative amounts.');
+    else if (+low>+high) problems.push('Minimum price must not exceed maximum price.');
+    if (!$('near').validity.valid || !$('far').validity.valid) problems.push('Enter both distances from 0 to 15.1 miles in tenths.');
+    else if (+near>+far) problems.push('Minimum distance must not exceed maximum distance.');
+    $('notice').textContent=invalid?'Check the filters. '+problems.join(' '):
+      rows.length?'':filtered.length?'No matching sales in this city. Choose another city or widen your filters.':
+      'No matching sales. Try a wider price or distance range, or select any bedroom count.';
+    $('recover').hidden=!!rows.length;
+    $('download').disabled=invalid;
     $('scope').textContent=city==='all'?'All college towns':city;
     $('matches').textContent=num(s.sales);
     $('sales').textContent=num(overall.sales);
@@ -256,6 +284,10 @@
   };
   $('reset').onclick=()=>{
     $('filters').reset();$('sort').value='price-desc';order='median';direction=-1;render();
+  };
+  $('recover').onclick=()=>{
+    $('reset').click();
+    $('city').focus();
   };
   window.addEventListener('popstate',restore);
   restore();

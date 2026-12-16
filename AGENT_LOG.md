@@ -65,3 +65,15 @@ The accessibility review caught a dark text override and map labels missing visi
 With approval, started from b1a995a on feature/design-round-two. Added unit labels, adaptive tick spacing, zero-centered scales for signed changes, text cues for winners and ties, and details on hover, focus and touch. Added arrow-key chart exploration, focus restoration after city selection, SVG sorting indicators with an announced sort state, clearer slider handles and range validation. Transitions follow reduced-motion preferences.
 
 Compared rendered chart values, answers and Insights prose against the pre-change snapshot for default and alternate inputs. They matched. Corrected accessible chart naming, Escape behavior during keyboard scrolling and the desktop Q9 zero tick. All five Chromium suites passed under the local repository subpath. SQLite verification and all five original file hashes passed. The comparison gallery contains 16 pairs plus three interaction examples in docs/review/design-two. No deployment or subsequent design work is included.
+
+## 2026-12-16 · Design improvement round three · Final polish and QA
+
+> My highest priority is fixing the empty-dataset JavaScript errors that currently prevent nine analytical sections from rendering.
+
+With approval, OpenAI Codex (GPT-6 for this session only) worked on feature/design-round-three from 1d94f0e. Earlier sessions' model names need confirmation from their own records.
+
+Chromium reproduced two formatting errors and a report ending at Q1. Added release validation, ten navigable recovery panels, keyboard retry, map list fallback, specific filter guidance, reset with restored focus and larger mobile targets. Updated the README and saved four matched pairs in docs/review/design-three.
+
+An initial empty-range test incorrectly assumed there were no sales at the price limits. SQLite showed four at $10,000 and two at $5,000,000. The test now asserts both counts and uses an exact $10,000.50 range for no matches.
+
+All five existing Chromium suites and scripts/test_edge.py passed under the repository subpath. SQLite summaries and all five original hashes matched. The 161 captured answer, mark and prose strings matched the baseline, including the 202-word P1 and 212-word P2. No workflow or dataset edits. Awaiting review before merge and publication.
