@@ -41,3 +41,9 @@ Copy this outline for each entry:
 ## Q1–Q10 functional review
 
 Implemented the approved analysis on feature/campus-analysis. Recalculated dashboard medians and timing under the inclusive price rule. Preserved every listing, the original files, city comparison, export and Pages workflow. Added static report data, four interactive questions, independent SQLite comparisons and browser regression tests. The four example defaults are three bedrooms, $200,000–$500,000, Athens in 2025, and Purdue with $400,000 and three or more bedrooms. Main remains unchanged pending review.
+
+## Round two · interactive features
+
+After approval, branched from the first release at 7c639e4. Added linked city, year, bedroom, basement, price and distance controls, shareable URL state, a local US Atlas map with median transaction coordinates and a two-city comparison. Updated the results table with keyboard sorting and mobile cards. Added persistent theme selection, expanded methods and captured review screenshots. The ten report calculations and original deployment workflow remain unchanged.
+
+Validated city coordinates, summary data and all five original hashes independently. Chromium tests checked the original report plus the ten interactive requirements, including both slider handles, range endpoints, Unknown basement flags, clipboard restoration, empty results and desktop through 320px widths. The Madison example with three bedrooms, a reported basement, 2025 closings, $300,000–$550,000 and 2–5 miles returned 319 sales at a $400,000 median in both SQLite and the browser. Review is required before merging. The three design rounds remain pending.

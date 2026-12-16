@@ -51,7 +51,9 @@ if __name__ == '__main__':
     cities=[]
     for city,state in sorted({(r['city'],r['state']) for r in rows}):
         subset=[r for r in rows if (r['city'],r['state'])==(city,state)]
-        cities.append(dict(city=city,state=state,**summarize(subset)))
+        cities.append(dict(city=city,state=state,latitude=median([float(r['latitude']) for r in subset]),
+                           longitude=median([float(r['longitude']) for r in subset]),
+                           **summarize(subset)))
     result=dict(overall=summarize(rows), cities=cities)
     (ROOT/'assets/data.js').write_text('window.HOME_DATA = '+json.dumps(result,allow_nan=False)+';\n')
     print(json.dumps(result['overall'],indent=2))
@@ -61,7 +63,7 @@ if __name__ == '__main__':
     # One compact record per unique listing. Omit addresses and unused fields.
     sales = [[places[r['city'],r['state']], campuses.index(r['university']),
               int(r['sale_price']), int(r['beds']), interval(r), r['sale_date'][:7],
-              number(r['tax_annual_amount']), number(r['miles_to_campus'])] for r in rows]
+              number(r['tax_annual_amount']), number(r['miles_to_campus']), number(r['has_basement'])] for r in rows]
     with (ROOT/'assets/sales.js').open('w') as out:
         out.write('window.SALES = '+json.dumps(dict(campuses=campuses, rows=sales),
                                                separators=(',', ':'), allow_nan=False)+';\n')
