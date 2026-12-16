@@ -1,5 +1,44 @@
 'use strict';
 (() => {
+  const titles=[
+    'Which city has the highest median price?',
+    'Where does the mean most exceed the median?',
+    'Which cities change rank?',
+    'How did campus prices change?',
+    'Where do homes go under contract fastest?',
+    'How large is the property tax burden?',
+    'Where is the median price lowest?',
+    'Where do homes sell fastest in your range?',
+    'When do sales peak?',
+    'How close to campus can you buy?'
+  ];
+  const jump = document.querySelector('#questions');
+  const report = document.querySelector('#report');
+  const select = (label, options, initial) => `<label>${label}<select>${options.map(o =>
+    `<option ${o===initial?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const input = (label, value, step='any') =>
+    `<label>${label}<input type="number" min="0" step="${step}" required value="${value}"></label>`;
+  function section(id, note, controls='') {
+    const title=titles[id-1];
+    jump.insertAdjacentHTML('beforeend', `<a href="#q${id}" title="${title}" aria-label="Q${id} — ${title}">Q${id}</a>`);
+    const panel = document.createElement('section');
+    panel.id = 'q'+id;
+    panel.className = 'panel study';
+    panel.innerHTML = `<div><p class="eyebrow"><span class="number">Q${id}</span> ${controls?'INTERACTIVE':'MARKET REPORT'}</p>
+      <h2>${title}</h2><p class="method">${note}</p>
+      <div class="fields">${controls}</div><p class="answer" aria-live="polite"></p>
+      <a href="#questions">↑ All questions</a></div><div class="plot"></div>`;
+    report.append(panel);
+    return panel;
+  }
+  if (!document.getElementById('availability').hidden) {
+    titles.forEach((_,i)=>{
+      const panel=section(i+1,'Results unavailable until the sales data loads.');
+      panel.querySelector('.answer').innerHTML='<a href="#availability">Return to retry loading</a>';
+      panel.querySelector('.plot').hidden=true;
+    });
+    return;
+  }
   const {campuses, rows} = window.SALES;
   const cities = HOME_DATA.cities.map(c => c.city + ', ' + c.state);
   const sales = rows.map(([city, campus, price, beds, days, date, tax, miles]) =>
@@ -29,24 +68,6 @@
     return data.filter(r => r.v === value);
   }
   const describe = (items, fmt) => items.map(r => r.name + ' (' + fmt(r.v) + ')').join(', ');
-  const jump = document.querySelector('#questions');
-  const report = document.querySelector('#report');
-  const select = (label, options, initial) => `<label>${label}<select>${options.map(o =>
-    `<option ${o===initial?'selected':''}>${o}</option>`).join('')}</select></label>`;
-  const input = (label, value, step='any') =>
-    `<label>${label}<input type="number" min="0" step="${step}" required value="${value}"></label>`;
-  function section(id, title, note, controls='') {
-    jump.insertAdjacentHTML('beforeend', `<a href="#q${id}" title="${title}" aria-label="Q${id} — ${title}">Q${id}</a>`);
-    const panel = document.createElement('section');
-    panel.id = 'q'+id;
-    panel.className = 'panel study';
-    panel.innerHTML = `<div><p class="eyebrow"><span class="number">Q${id}</span> ${controls?'INTERACTIVE':'MARKET REPORT'}</p>
-      <h2>${title}</h2><p class="method">${note}</p>
-      <div class="fields">${controls}</div><p class="answer" aria-live="polite"></p>
-      <a href="#questions">↑ All questions</a></div><div class="plot"></div>`;
-    report.append(panel);
-    return panel;
-  }
   function draw(panel, answer, data=[], highlights=[], format=num, type='bars') {
     panel.querySelector('.answer').textContent = answer;
     const plot = panel.querySelector('.plot');
@@ -62,7 +83,7 @@
     draw(panel, winners.length ? label + ' ' + describe(winners,fmt) + '.' : 'No eligible sales.',
       data.sort(fn===Math.min?asc:desc), winners, fmt, type);
   }
-  single(section(1,'Which city has the highest median price?','Sales from $10,000 through $5,000,000 inclusive. The dashboard selection does not affect Q1–Q6.'),
+  single(section(1,'Sales from $10,000 through $5,000,000 inclusive. The dashboard selection does not affect Q1–Q6.'),
     groups(valid,'city',g => ({v:median(g)})), Math.max,'Highest median in',usd);
 
   const gaps = groups(sales,'city',g => {
@@ -71,7 +92,7 @@
       detail:usd(avg)+' / '+usd(m)};
   }).sort(desc);
   const largest = extreme(gaps,Math.max);
-  draw(section(2,'Where does the mean most exceed the median?',
+  draw(section(2,
     'All prices. Each gap is the difference divided by the median. Dollar amounts show mean / median.'),
     largest.map(r => `In ${r.name}, the mean exceeds the ${usd(r.median)} median by ${pct(r.v)}, the largest gap. Without the single ${usd(r.peak)} sale, the mean drops from ${usd(r.avg)} to ${usd(r.without)}. The median depends only on the middle prices.`).join(' '),
     gaps,largest,pct);
@@ -89,7 +110,7 @@
   ranks.sort((a,b)=>a.before-b.before);
   const moved = ranks.filter(r => r.v);
   const shift = n => n>0?'+'+n:String(n);
-  draw(section(3,'Which cities change rank?',
+  draw(section(3,
     'Mean price and rank before → after the price limit. Rank 1 is highest. Right of center means a rise.'),
     moved.map(r => `${r.name} ${r.before} → ${r.after} (${shift(r.v)})`).join('. ')+'.',
     ranks,moved,shift,'split');
@@ -100,7 +121,7 @@
     return {v:100*(b-a)/a, detail:usd(a)+' → '+usd(b)};
   }).sort(desc);
   const best = extreme(changes,Math.max);
-  draw(section(4,'How did campus prices change?','Median sale prices in 2024 → 2025, grouped by closing year. Left of center indicates a decline.'),
+  draw(section(4,'Median sale prices in 2024 → 2025, grouped by closing year. Left of center indicates a decline.'),
     'Largest increase at '+describe(best,pct)+'. Declines at '+describe(changes.filter(r=>r.v<0),pct)+'.',
     changes,best,pct,'split');
 
@@ -109,10 +130,10 @@
     draw(panel,low+' '+describe(min,fmt)+'. '+high+' '+describe(max,fmt)+'.',
       data.sort(asc),[...min,...max],fmt,'dots');
   }
-  both(section(5,'Where do homes go under contract fastest?',
+  both(section(5,
     'Median calendar days from listing to contract. Both dates are required. Same-day contracts count as zero.'),
     groups(timed,'campus',g=>({v:median(g,'days'),detail:num(g.length)+' sales'})),days,'Fastest at','Slowest at');
-  both(section(6,'How large is the property tax burden?',
+  both(section(6,
     'Total annual tax divided by total sale price, as a percentage. Both sums use sales with positive tax strictly below 10% of price.'),
     groups(valid.filter(r=>r.tax>0 && 10*r.tax<r.price),'campus',
       g=>({v:100*sum(g,'tax')/sum(g,'price'),detail:num(g.length)+' sales'})),pct,'Lowest at','Highest at');
@@ -126,13 +147,13 @@
     panel.addEventListener('input',refresh);
     refresh();
   }
-  const choices = key => [...new Set(sales.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a-b);
+  const choices = key => [...new Set(sales.map(r=>r[key]).filter(v=>key==='year' ? v>0 : v!=null))].sort((a,b)=>a-b);
   const sample = key => g => ({v:median(g,key), detail:num(g.length)+' sales'});
-  interactive(section(7,'Where is the median price lowest?','Only sales with exactly the selected bedroom count qualify.',
+  interactive(section(7,'Only sales with exactly the selected bedroom count qualify.',
     select('Exact bedrooms',choices('beds'),3)), (panel,beds) =>
     single(panel,groups(valid.filter(r=>r.beds===+beds),'city',sample('price')),Math.min,'Lowest median in',usd));
 
-  interactive(section(8,'Where do homes sell fastest in your range?',
+  interactive(section(8,
     'Median days to contract with both dates present. Both limits are inclusive within $10,000–$5,000,000.',
     input('Minimum price ($)',200000)+input('Maximum price ($)',500000)),(panel,min,max)=>{
       if (min>max) return draw(panel,'Minimum price must not exceed maximum price.');
@@ -141,7 +162,7 @@
     });
 
   const months='January February March April May June July August September October November December'.split(' ');
-  interactive(section(9,'When do sales peak?',
+  interactive(section(9,
     'All prices by closing month. Missing closing dates are excluded. 2023 and 2026 cover partial years.',
     select('City',cities,'Athens, GA')+select('Closing year',choices('year'),2025)),(panel,city,year)=>{
       const counts=months.map(name=>({name,v:0}));
@@ -151,7 +172,7 @@
         counts,peaks[0].v?peaks:[],num,'columns');
     });
 
-  interactive(section(10,'How close to campus can you buy?',
+  interactive(section(10,
     'Straight-line distance for qualifying sales at or below budget with at least the selected bedrooms. Bars count sales by mile, including the lower endpoint. Green marks the median interval.',
     select('Campus area',campuses,campuses[0])+input('Maximum budget ($)',400000)+input('Minimum bedrooms',3,1)),
     (panel,campus,budget,beds)=>{

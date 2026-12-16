@@ -9,6 +9,7 @@
 <script src="assets/sales.js" defer></script>
 <script src="assets/states.js" defer></script>
 <script src="assets/interaction.js" defer></script>
+<script src="assets/availability.js" defer></script>
 <script src="assets/app.js" defer></script>
 <link rel="stylesheet" href="assets/explorer.css">
 <script src="assets/analysis.js" defer></script>
@@ -108,6 +109,7 @@
   <path d="M21 285h254m-122 6h62m-153 1h66m163-22-56 43m143-43 54 43m-44-32h225m-97 7h73m-175 3h64m-349 10h121m80-5h51m42 11h107m-303 9h66"/>
 </svg>
 </section>
+<div class="panel loading" id="availability" role="status">Loading local sales data…</div>
 <section id="explorer" aria-label="Market explorer">
 <div class="toolbar"><div><span class="eyebrow">Market overview</span><p id="scope"></p></div>
 <span id="shared" role="status"></span><button id="share">Copy link</button><button id="reset">Reset view ↺</button></div>
@@ -131,6 +133,7 @@
 <label>Max<input id="far" type="number" min="0" max="15.1" step="0.1" value="15.1" required></label></fieldset>
 </form>
 <p id="notice" role="status"></p>
+<button id="recover" hidden>Reset filters</button>
 <div id="status" class="sr-only" aria-live="polite"></div>
 
 <section class="panel atlas" id="market-map"><p class="eyebrow">MARKET MAP</p>
@@ -145,6 +148,7 @@
 <section class="analysis-grid" id="comparison"><article class="panel chart-panel"><div class="section-head"><div><p class="eyebrow">MARKET COMPARISON</p><h2>A place for every price point.</h2><p>Median sale price by city · US dollars</p></div><div class="sort-control"><label for="sort">Order cities</label><select id="sort"><option value="price-desc">Price: high to low</option><option value="price-asc">Price: low to high</option><option value="name">City: A–Z</option></select></div></div><p class="chart-hint">Select a city bar to explore its market. All cities remain visible for comparison.</p><div id="chart" class="chart" aria-label="City median sale prices"></div><p class="panel-foot">Medians include sale prices from $10,000 through $5,000,000. Bar lengths start at $0.</p></article>
 <aside class="insights"><article class="insight-card"><p class="eyebrow">THE BIG PICTURE</p><h2>Different towns.<br>Different markets.</h2><div id="findings"></div></article><article class="panel small-panel"><p class="eyebrow">READ THE NUMBERS</p><h3>Why use the median?</h3><p>The midpoint is less sensitive to unusually expensive sales than an average. It describes this sample, not the value of every home in a city.</p></article><article class="quality-note"><span aria-hidden="true">ⓘ</span><div><strong>Transparency comes standard.</strong><p id="quality"></p><a href="#methodology">See our calculation rules ↓</a></div></article></aside></section>
 <section class="panel table-panel"><div class="section-head"><div><p class="eyebrow">THE LOCAL DETAILS</p><h2>Your city comparison, at a glance.</h2><p>Counts, prices, and timing for every city in the sample.</p></div><button id="download" type="button">Download summary ↓</button></div><p id="sort-state" role="status"></p><div class="table-scroll"><table><caption class="sr-only">City statistics in the selected table order. Highlighted row is the selected city.</caption><thead><tr><th scope="col">City / state</th><th scope="col">Matching sales</th><th scope="col">Timing sample</th><th scope="col">Median price</th><th scope="col">Median days*</th></tr></thead><tbody id="city-table"></tbody></table></div><p class="panel-foot">*Listing to contract, using qualifying prices and complete date pairs. Timing sample counts sales with both dates. Select a city by its name. Use any column heading to reverse its sort order.</p></section>
+</section>
 <nav id="questions" aria-label="Research questions"><strong>Market analysis</strong></nav>
 <p id="chart-help">Hover, tap or focus a value for details. Use arrow keys to explore a chart and Escape to dismiss details.</p>
 <div id="report"></div>

@@ -136,3 +136,30 @@ select{cursor:pointer}
 @media(min-width:601px){
   .columns .mark [data-badge^="Tied"]:after{content:"Tie"}
 }
+
+/* Keep recovery controls adjacent to the affected view. */
+[hidden]{display:none!important}
+#availability.loading ~ :is(#explorer,#chart-help,#insights){display:none}
+#availability{margin-block:20px;border-inline-start:4px solid var(--green)}
+#availability a,.study .answer a,#p1>a{color:inherit;text-decoration:underline}
+#availability button,#recover{padding:10px 16px;min-height:44px;border-radius:8px;background:var(--forest);color:white}
+#recover{margin-bottom:16px}
+#notice:not(:empty){line-height:1.55;border-radius:0 8px 8px 0}
+#key.list-only{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+#key.list-only b{display:none}
+.study:has(.plot:empty){grid-template-columns:1fr}
+.study .plot:empty{display:none}
+@media(max-width:960px){
+  header nav a,header nav a:first-child,#questions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  header nav a{border-radius:7px}
+  header nav a:is(:hover,:focus-visible){background:var(--mint)}
+  #theme,.toolbar button,.fields input,.fields select,#filters select,.duo select,#sort,#download,
+  .table-panel thead th button,#city-table td button{min-height:44px}
+}
+@media(max-width:760px){
+  #map button{min-width:36px;height:36px;font-size:12px}
+  #map svg{height:410px}
+  #key button{overflow-wrap:anywhere;line-height:1.45}
+  #filters input[type=number],.fields input,.fields select,#filters select,.duo select{min-height:44px;font-size:16px}
+  .study a[href="#questions"]{display:inline-flex;align-items:center;min-height:44px}
+}
