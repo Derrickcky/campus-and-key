@@ -36,11 +36,11 @@
   const input = (label, value, step='any') =>
     `<label>${label}<input type="number" min="0" step="${step}" required value="${value}"></label>`;
   function section(id, title, note, controls='') {
-    jump.insertAdjacentHTML('beforeend', `<a href="#q${id}" title="${title}">Q${id}</a>`);
+    jump.insertAdjacentHTML('beforeend', `<a href="#q${id}" title="${title}" aria-label="Q${id} — ${title}">Q${id}</a>`);
     const panel = document.createElement('section');
     panel.id = 'q'+id;
     panel.className = 'panel study';
-    panel.innerHTML = `<div><p class="eyebrow">Q${id} &nbsp; / &nbsp; ${controls?'INTERACTIVE':'MARKET REPORT'}</p>
+    panel.innerHTML = `<div><p class="eyebrow"><span class="number">Q${id}</span> ${controls?'INTERACTIVE':'MARKET REPORT'}</p>
       <h2>${title}</h2><p class="method">${note}</p>
       <div class="fields">${controls}</div><p class="answer" aria-live="polite"></p>
       <a href="#questions">↑ All questions</a></div><div class="plot"></div>`;
