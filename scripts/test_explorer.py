@@ -117,12 +117,12 @@ with sync_playwright() as pw:
     assert 'No matching' in page.inner_text('#notice')
     page.click('#reset')
     for i in range(5):
-        header=page.locator('thead th').nth(i)
+        header=page.locator('.table-panel thead th').nth(i)
         for key in ['Enter','Space']:
             header.locator('button').press(key)
             direction=header.get_attribute('aria-sort')
             assert direction==('ascending' if key=='Enter' else 'descending')
-            values=page.locator(f'tbody td:nth-child({i+1})').all_text_contents()
+            values=page.locator(f'.table-panel tbody td:nth-child({i+1})').all_text_contents()
             if i:
                 values=[float(v.strip('$').replace(',','')) for v in values]
             assert values==sorted(values,reverse=key=='Space')
@@ -139,10 +139,10 @@ with sync_playwright() as pw:
         if width==390:
             page.click('#key [aria-label="Davis, CA"]')
             check("city='Davis' AND state='CA'")
-            assert page.locator('tbody tr').first.evaluate('n=>getComputedStyle(n).display')=='block'
+            assert page.locator('.table-panel tbody tr').first.evaluate('n=>getComputedStyle(n).display')=='block'
             shot('.pair','comparison')
-            page.locator('thead th').nth(1).locator('button').press('Enter')
-            assert page.locator('thead th').nth(1).get_attribute('aria-sort')=='ascending'
+            page.locator('.table-panel thead th').nth(1).locator('button').press('Enter')
+            assert page.locator('.table-panel thead th').nth(1).get_attribute('aria-sort')=='ascending'
             shot('.table-panel','table')
             page.click('#theme')
             shot('#explorer','mobile')
